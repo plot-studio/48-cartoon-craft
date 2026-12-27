@@ -1,6 +1,6 @@
 // Маленький сервер и безголовый браузер: снимает кадры со страницы и отдаёт их ffmpeg.
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { spawn } from 'node:child_process'; import os from 'node:os';
-const ROOT = path.resolve(import.meta.dirname, '../..'), TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.wav': 'audio/wav' };
+const ROOT = process.cwd(), TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.wav': 'audio/wav' };
 export function serve(onFrame) { return new Promise(ok => { const s = http.createServer((q, r) => { const u = new URL(q.url, 'http://x'); if (q.method === 'POST') { const b = []; q.on('data', d => b.push(d)); q.on('end', async () => { await onFrame(u, Buffer.concat(b)); r.end('ok'); }); return; }
   const f = path.join(ROOT, decodeURIComponent(u.pathname)); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } r.setHeader('Content-Type', TYPES[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }); s.listen(0, '127.0.0.1', () => ok({ s, port: s.address().port })); }); }
 export async function browser(url, w = 1920, h = 1080) {

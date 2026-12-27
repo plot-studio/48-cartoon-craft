@@ -76,7 +76,7 @@ export function face(c, R, f, skin) { // лицо внутри круга рад
   if (f.sweat) for (const [sx, sy, k] of [[.78, -.38, 1], [-.82, -.1, .75]]) { c.fillStyle = '#8fdcff'; c.strokeStyle = INK; c.lineWidth = lw; c.beginPath(); const x = sx * R, y = sy * R + (f.sweat % 1) * R * .3, r = R * .09 * k; c.moveTo(x, y - r * 1.9); c.quadraticCurveTo(x + r * 1.2, y, x, y + r * .8); c.quadraticCurveTo(x - r * 1.2, y, x, y - r * 1.9); c.fill(); c.stroke(); }
 }
 
-// o: рост, цвета, поза. Руки: hL,hR — цель кисти относительно плеча (или null). leg: {ph,amp} шаг; sit; back — вид со спины
+// o: рост, цвета, поза. ruka — длина рук, 1 обычная, 1.5–1.9 для вытянутой вверх. Руки: hL,hR — цель кисти относительно плеча (или null). leg: {ph,amp} шаг; sit; back — вид со спины
 export function person(c, o) {
   const { h = 1.15, R = .27, skin = '#fff4ea', top = '#e8303a', pants = '#33416e', shoe = '#ffffff', lean = 0, bob = 0, f = {}, view = 'front', ph = null, amp = .5, dir = 1, crouch = 0, hood = true, wide = 1 } = o;
   const lw = .0165, legL = (h - R * 1.75) * .43, tor = (h - R * 1.75) * .57, sw = (.118 + h * .06) * wide, lim = .062 + h * .034, hip = -legL * (1 - crouch * .55) - .03 + bob;
@@ -88,7 +88,7 @@ export function person(c, o) {
     c.save(); c.translate(fx, fy); c.rotate(fa); const L = view === 'side' ? .15 : .115, dx = view === 'side' ? dir * .038 : s * .012; c.beginPath(); c.roundRect(dx - L / 2 - .008, -.055, L + .016, .09, [.05, .05, .02, .02]); c.fillStyle = shoe; c.fill(); c.strokeStyle = INK; c.lineWidth = lw * 1.6; c.stroke(); c.fillStyle = o.shoe2 || '#e8303a'; c.fillRect(dx - L / 2, -.012, L, .02); c.restore(); }
   c.translate(0, hip); c.rotate(lean); const sh = -tor;
   // рука
-  const arm = (s, front) => { const t = s < 0 ? o.hL : o.hR, p = s < 0 ? o.pL : o.pR, S = [s * sw * (view === 'side' ? .15 : .93), sh + lim * .7], len = tor * .5 + .035, sg = view === 'side' ? (dir) : (s < 0 ? 1 : -1) * (o.elbow || 1) * ((s < 0 ? o.elL : o.elR) || 1); // elL/elR = -1: локоть вниз, когда кисть у груди или у рта
+  const arm = (s, front) => { const t = s < 0 ? o.hL : o.hR, p = s < 0 ? o.pL : o.pR, S = [s * sw * (view === 'side' ? .15 : .93), sh + lim * .7], len = (tor * .5 + .035) * (o.ruka || 1), sg = view === 'side' ? (dir) : (s < 0 ? 1 : -1) * (o.elbow || 1) * ((s < 0 ? o.elL : o.elR) || 1); // elL/elR = -1: локоть вниз, когда кисть у груди или у рта
     const T = t ? [S[0] + t[0], S[1] + t[1]] : [S[0] + s * .075 + (ph !== null && view === 'side' ? -Math.sin(ph * TAU + (s > 0 ? 0 : Math.PI)) * .16 * amp * dir : 0), S[1] + len * 1.6], k = ik(S, T, len, len, sg);
     const an = Math.atan2(k[1][1] - k[0][1], k[1][0] - k[0][0]) - Math.PI / 2 + ((s < 0 ? o.aL : o.aR) || 0);
     const pr = s < 0 ? o.propL : o.propR; if (o.out) { const cL = Math.cos(lean), sL = Math.sin(lean), q = (x, y) => [x * cL - y * sL, hip + x * sL + y * cL], d = .24 * (o.hs || (.64 + h * .17)); o.out[s < 0 ? 'L' : 'R'] = q(...k[1]); o.out[s < 0 ? 'tipL' : 'tipR'] = q(k[1][0] - Math.sin(an) * d - Math.cos(an) * s * .02, k[1][1] + Math.cos(an) * d); }
