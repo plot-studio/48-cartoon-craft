@@ -3,7 +3,12 @@ import { person, blob, INK, shade } from './kukla.js';
 const RYZH = '#ff7a1c';
 export const vihor = col => ({
   hairBack: (c, R) => blob(c, c => { c.moveTo(-R * 1.0, R * .12); c.bezierCurveTo(-R * 1.22, -R * .5, -R * .95, -R * 1.12, 0, -R * 1.12); c.bezierCurveTo(R * .95, -R * 1.12, R * 1.22, -R * .5, R * 1.0, R * .12); c.closePath(); }, shade(col, -.25)),
-  hair: (c, R, f) => { const t = (f.turn || 0) * R * .22, sw = (f.veter || 0) * R * .2;
+  hair: (c, R, f) => { if (f.back) { // затылок: волосы закрывают голову до шеи, вихор смотрит в другую сторону
+      const g = c.createLinearGradient(0, -R * 2, 0, R); g.addColorStop(0, shade(col, .28)); g.addColorStop(.5, col); g.addColorStop(1, shade(col, -.2)); c.save(); c.scale(-1, 1);
+      blob(c, c => { c.moveTo(-R * 1.04, 0); c.bezierCurveTo(-R * 1.2, -R * .75, -R * .95, -R * 1.3, -R * .42, -R * 1.32); c.bezierCurveTo(-R * .5, -R * 1.8, R * .1, -R * 2.12, R * .78, -R * 1.86); c.quadraticCurveTo(R * .42, -R * 1.74, R * .46, -R * 1.52); c.quadraticCurveTo(R * .82, -R * 1.62, R * 1.1, -R * 1.42); c.quadraticCurveTo(R * .82, -R * 1.34, R * .84, -R * 1.12); c.bezierCurveTo(R * 1.08, -R * .85, R * 1.12, -R * .4, R * 1.04, 0);
+        c.quadraticCurveTo(R * 1.0, R * .5, R * .74, R * .72); c.quadraticCurveTo(R * .6, R * .62, R * .46, R * .84); c.quadraticCurveTo(R * .3, R * .7, R * .14, R * .92); c.quadraticCurveTo(-R * .04, R * .74, -R * .22, R * .9); c.quadraticCurveTo(-R * .36, R * .68, -R * .54, R * .82); c.quadraticCurveTo(-R * .66, R * .62, -R * .78, R * .7); c.quadraticCurveTo(-R * 1.0, R * .5, -R * 1.04, 0); c.closePath(); }, col, R * .055, g);
+      c.lineCap = 'round'; c.strokeStyle = shade(col, -.3); c.lineWidth = R * .045; for (const k of [-.5, -.1, .35, .68]) { c.beginPath(); c.moveTo(k * R * .7, -R * .7); c.quadraticCurveTo(k * R * 1.2, 0, k * R, R * .5); c.stroke(); } c.restore(); return; }
+    const t = (f.turn || 0) * R * .22, sw = (f.veter || 0) * R * .2;
     const g = c.createLinearGradient(0, -R * 2, 0, -R * .3); g.addColorStop(0, shade(col, .28)); g.addColorStop(.55, col); g.addColorStop(1, shade(col, -.16));
     blob(c, c => { c.moveTo(-R * 1.03, -R * .02); c.bezierCurveTo(-R * 1.2, -R * .75, -R * .95, -R * 1.3, -R * .42, -R * 1.32); // затылок
       c.bezierCurveTo(-R * .5, -R * 1.8, R * .1 + sw, -R * 2.12, R * .78 + sw, -R * 1.86); // большой вихор вправо
@@ -16,3 +21,15 @@ export const sviter = (c, { sh, sw, tor }) => { const w = sw * 1.02; c.save(); c
   c.save(); c.translate(w * .45, sh + tor * .53); c.rotate(.1); blob(c, c => c.roundRect(-.052, -.05, .104, .1, .014), '#ff7a1c', .011); c.strokeStyle = '#fff3d9'; c.lineWidth = .009; c.setLineDash([.017, .012]); c.strokeRect(-.038, -.036, .076, .072); c.restore();
   c.strokeStyle = shade('#13b8ab', -.4); c.lineWidth = .009; for (let i = -5; i <= 5; i++) { c.beginPath(); c.moveTo(i * w * .2, .0); c.lineTo(i * w * .2, .045); c.stroke(); } };
 export const oopsik = (c, o = {}) => person(c, { h: 1.12, golova: 1, skin: '#ffd8b4', top: '#13b8ab', hood: false, pants: '#2c3569', shoe: '#ffd23f', shoe2: '#fff', ...vihor(RYZH), mid: sviter, ...o });
+// В фильме про собаку вместо свитера толстовка с капюшоном: та же полоса и заплатка.
+const T = '#13b8ab';
+export const polosa = (c, o) => { c.save(); const { sh, sw, tor } = o, w = sw * 1.02 * (o.k || 1); c.beginPath(); c.moveTo(-w * 1.13, sh + tor * .4); c.lineTo(w * 1.13, sh + tor * .4); c.lineTo(w * 1.12, sh + tor * .62); c.lineTo(-w * 1.12, sh + tor * .62); c.closePath(); c.fillStyle = '#fff3d9'; c.fill(); c.strokeStyle = shade(T, -.45); c.lineWidth = .009; c.stroke();
+  if (!o.bez) { c.translate(w * .5, sh + tor * .51); c.rotate(.1); blob(c, c => c.roundRect(-.05, -.048, .1, .096, .014), RYZH, .011); c.strokeStyle = '#fff3d9'; c.lineWidth = .009; c.setLineDash([.017, .012]); c.strokeRect(-.036, -.034, .072, .068); } c.restore(); };
+export const oopsikFilm = (c, o = {}) => oopsik(c, { hood: true, mid: (c, m) => polosa(c, { ...m, k: o.view === 'side' ? .83 : 1, bez: o.view === 'back' }), ...o });
+// Пижамы: 'polosa', 'rakety', 'kletka'
+export const pizhama = vid => (c, { sh, sw, tor }) => { const w = sw * 1.05; c.save(); c.beginPath(); c.moveTo(-w * .8, sh); c.lineTo(w * .8, sh); c.lineTo(w * 1.1, .02); c.lineTo(-w * 1.1, .02); c.closePath(); c.clip(); c.strokeStyle = c.fillStyle = '#fff3d9';
+  if (vid === 'polosa') { c.lineWidth = .016; for (let x = -4; x <= 4; x++) { c.beginPath(); c.moveTo(x * w * .26, sh); c.lineTo(x * w * .27, .05); c.stroke(); } }
+  else if (vid === 'kletka') { c.lineWidth = .011; for (let i = -4; i <= 4; i++) { c.beginPath(); c.moveTo(i * w * .3, sh); c.lineTo(i * w * .3, .05); c.moveTo(-w * 1.2, sh + (i + 4) * tor * .15); c.lineTo(w * 1.2, sh + (i + 4) * tor * .15); c.stroke(); } }
+  else for (const [x, y] of [[-.5, .3], [.42, .42], [-.32, .74], [.55, .84]]) { c.save(); c.translate(x * w, sh + y * tor); c.rotate(.5); c.fillStyle = '#fff3d9'; c.beginPath(); c.ellipse(0, 0, .017, .036, 0, 0, 7); c.fill(); c.fillStyle = RYZH; c.beginPath(); c.moveTo(-.012, .03); c.lineTo(0, .062); c.lineTo(.012, .03); c.fill(); c.restore(); }
+  c.restore(); };
+export const oopsikNoch = (c, o = {}) => oopsik(c, { pants: T, shoe: '#ffd8b4', shoe2: '#f0b48c', mid: pizhama(o.vid || 'polosa'), ...o });
