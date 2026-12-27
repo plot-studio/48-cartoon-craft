@@ -1,0 +1,3 @@
+// node src/dvizhok/snimok.mjs <страница> <выход.jpg> [js перед снимком]
+import { serve, browser } from './server.mjs'; import fs from 'node:fs'; const [, , page, out, js] = process.argv; let done; const { s, port } = await serve(async (u, b) => { fs.writeFileSync(out, b); done = b.length; });
+const b = await browser(`http://127.0.0.1:${port}/${page}`); try { if (js) console.log(await b.ev(js)); await b.ev(`(async()=>{const k=window.LIST||document.querySelector('canvas#c')||document.querySelector('canvas');const q=await new Promise(r=>k.toBlob(r,'image/jpeg',.9));await fetch('/kadr',{method:'POST',body:q})})()`); console.log('снято', done); } finally { await b.close(); s.close(); process.exit(0); }
