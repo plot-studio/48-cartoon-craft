@@ -27,8 +27,8 @@ export function kist(c, { szhat = 1, skin = KOZHA, rukav = '#e8303a', vozrast = 
   palets(.16, -.3, mix(-1.0, -.35, bolshoj), L * 1.35, W * 1.08, bolshoj * .42);
   // рукав: манжета в рубчик, складки
   const rg = c.createLinearGradient(0, -.5, 0, .5); rg.addColorStop(0, shade(rukav, .18)); rg.addColorStop(.45, rukav); rg.addColorStop(1, shade(rukav, -.32));
-  blob(c, c => { c.moveTo(-2.6, -.62); c.quadraticCurveTo(-1.4, -.5, -.72, -.43); c.lineTo(-.72, .43); c.quadraticCurveTo(-1.4, .55, -2.6, .7); c.closePath(); }, rukav, lw, rg);
-  c.strokeStyle = shade(rukav, -.4); c.lineWidth = lw * .8; for (const [x, k] of [[-1.05, .2], [-1.35, -.15], [-1.8, .1]]) { c.beginPath(); c.moveTo(x, -.4); c.quadraticCurveTo(x - .16, -.1 + k, x + .02, .12 + k); c.stroke(); }
+  blob(c, c => { c.moveTo(-7, -.95); c.quadraticCurveTo(-1.6, -.52, -.72, -.43); c.lineTo(-.72, .43); c.quadraticCurveTo(-1.6, .57, -7, 1.05); c.closePath(); }, rukav, lw, rg);
+  c.strokeStyle = shade(rukav, -.4); c.lineWidth = lw * .8; for (const [x, k] of [[-1.05, .2], [-1.4, -.15], [-2.0, .1], [-2.9, 0]]) { c.beginPath(); c.moveTo(x, -.4); c.quadraticCurveTo(x - .16, -.1 + k, x + .02, .12 + k); c.stroke(); }
   blob(c, c => c.roundRect(-.78, -.41, .34, .82, .1), shade(rukav, -.1), lw, rg); c.strokeStyle = shade(rukav, -.42); c.lineWidth = lw * .6; for (let i = 0; i < 6; i++) { c.beginPath(); c.moveTo(-.74, -.3 + i * .12); c.lineTo(-.48, -.3 + i * .12); c.stroke(); }
   c.restore();
 }

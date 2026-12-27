@@ -88,9 +88,11 @@ export function person(c, o) {
     c.save(); c.translate(fx, fy); c.rotate(fa); const L = view === 'side' ? .15 : .115, dx = view === 'side' ? dir * .038 : s * .012; c.beginPath(); c.roundRect(dx - L / 2 - .008, -.055, L + .016, .09, [.05, .05, .02, .02]); c.fillStyle = shoe; c.fill(); c.strokeStyle = INK; c.lineWidth = lw * 1.6; c.stroke(); c.fillStyle = o.shoe2 || '#e8303a'; c.fillRect(dx - L / 2, -.012, L, .02); c.restore(); }
   c.translate(0, hip); c.rotate(lean); const sh = -tor;
   // рука
-  const arm = (s, front) => { const t = s < 0 ? o.hL : o.hR, p = s < 0 ? o.pL : o.pR, S = [s * sw * (view === 'side' ? .15 : .93), sh + lim * .7], len = tor * .5 + .035, sg = view === 'side' ? (dir) : (s < 0 ? 1 : -1) * (o.elbow || 1);
+  const arm = (s, front) => { const t = s < 0 ? o.hL : o.hR, p = s < 0 ? o.pL : o.pR, S = [s * sw * (view === 'side' ? .15 : .93), sh + lim * .7], len = tor * .5 + .035, sg = view === 'side' ? (dir) : (s < 0 ? 1 : -1) * (o.elbow || 1) * ((s < 0 ? o.elL : o.elR) || 1); // elL/elR = -1: локоть вниз, когда кисть у груди или у рта
     const T = t ? [S[0] + t[0], S[1] + t[1]] : [S[0] + s * .075 + (ph !== null && view === 'side' ? -Math.sin(ph * TAU + (s > 0 ? 0 : Math.PI)) * .16 * amp * dir : 0), S[1] + len * 1.6], k = ik(S, T, len, len, sg);
     const an = Math.atan2(k[1][1] - k[0][1], k[1][0] - k[0][0]) - Math.PI / 2 + ((s < 0 ? o.aL : o.aR) || 0);
+    const pr = s < 0 ? o.propL : o.propR; if (o.out) { const cL = Math.cos(lean), sL = Math.sin(lean), q = (x, y) => [x * cL - y * sL, hip + x * sL + y * cL], d = .24 * (o.hs || (.64 + h * .17)); o.out[s < 0 ? 'L' : 'R'] = q(...k[1]); o.out[s < 0 ? 'tipL' : 'tipR'] = q(k[1][0] - Math.sin(an) * d - Math.cos(an) * s * .02, k[1][1] + Math.cos(an) * d); }
+    if (pr) { c.save(); c.translate(k[1][0] - Math.sin(an) * .055, k[1][1] + Math.cos(an) * .055); if (!pr.krut) c.rotate(-lean); else c.rotate(an); pr(c); c.restore(); } // предмет рисуется под пальцами: поэтому он «в руке»
     hand(c, k[1][0], k[1][1], an, p || 'fist', o.hs || (.64 + h * .17), skin, s, .013); limb(c, [S, k[0], k[1]], lim * .98, view === 'side' && !front ? shade2(top, -.16) : top, lw);
     c.strokeStyle = shade2(top, -.35); c.lineWidth = lw * .8; const u = [Math.cos(an), Math.sin(an)], b = [k[1][0] + u[1] * .035, k[1][1] - u[0] * .035]; c.beginPath(); c.moveTo(b[0] - u[0] * lim * .42, b[1] - u[1] * lim * .42); c.lineTo(b[0] + u[0] * lim * .42, b[1] + u[1] * lim * .42); c.stroke(); };
   const over = o.over || ''; // какие руки рисовать поверх туловища: 'L','R','LR'

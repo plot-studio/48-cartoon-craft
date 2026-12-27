@@ -87,7 +87,7 @@ export function snimi(N = 24, o = {}) {
     const r1 = Math.sqrt(R2(i, 0)), a1 = R2(i, 1) * 6.2832; sun.position.copy(C).addScaledVector(sd, 18).addScaledVector(sx, r1 * Math.cos(a1) * S.sunR * 18).addScaledVector(sy, r1 * Math.sin(a1) * S.sunR * 18); sun.target.position.copy(C);
     const z = Math.sqrt(1 - R2(i, 2) * .94), a2 = R2(i, 3) * 6.2832, rr = Math.sqrt(1 - z * z); let dx = rr * Math.cos(a2), dz = rr * Math.sin(a2); if (S.front && dz * S.front < 0) dz = -dz; sky.position.copy(C).add(new THREE.Vector3(dx, z, dz).multiplyScalar(16)); sky.target.position.copy(C); sky.intensity = S.skyI;
     if (S.spotI) { const r = Math.sqrt(R2(i, 6)) * (S.spotR || .08), a = R2(i, 7) * 6.2832; spot.position.set(S.spotP[0] + r * Math.cos(a), S.spotP[1], S.spotP[2] + r * Math.sin(a)); spot.target.position.set(...S.spotT); }
-    const r3 = Math.sqrt(R2(i, 4)) * cam.ap, a3 = R2(i, 5) * 6.2832, ox = r3 * Math.cos(a3), oy = r3 * Math.sin(a3); cam.position.copy(P).addScaledVector(cx, ox).addScaledVector(cy, oy); cam.quaternion.copy(Q); cam.updateMatrixWorld();
+    const r3 = Math.sqrt((i + .5) / N) * cam.ap, a3 = i * 2.399963, ox = r3 * Math.cos(a3), oy = r3 * Math.sin(a3); cam.position.copy(P).addScaledVector(cx, ox).addScaledVector(cy, oy); cam.quaternion.copy(Q); cam.updateMatrixWorld();
     const h = 2 * Math.tan(cam.fov * Math.PI / 360) * cam.focus_, jx = R2(i, 1) - .5, jy = R2(i, 2) - .5; cam.setViewOffset(W, H, jx - ox / h * H, jy + oy / h * H, W, H);
     gl.setRenderTarget(rt); gl.render(scene, cam); gl.autoClear = false; mAdd.uniforms.k.value = 1 / N; pass(mAdd, acc); gl.autoClear = true;
   }

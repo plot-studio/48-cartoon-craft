@@ -26,15 +26,21 @@ function okno(m, x, y, z, stavni, zhizn) { // окно со ставнями, ш
   if (zhizn) { m.box(1.0, .17, .24, { color: '#b8653c', rough: .8 }, x, y - .2, z + .15, .02); const r = rnd(x * 31 + 5); for (let i = 0; i < 26; i++) m.ball(.045 + r() * .035, { color: r() < .45 ? '#4d9a45' : ['#ff5d73', '#ffd23f', '#ff8fc0'][i % 3], rough: .8 }, x - .44 + r() * .88, y + r() * .15, z + .1 + r() * .16); }
 }
 function dom(m, x, w, h, z, stena, krysha, stavni, zhizn, okna = 2) {
-  m.box(w, h, 2, { map: tex(512, 512, T.noise(...stena, 4, x * 3 + 9, 2600), 2, 2) }, x, 0, z - 1, .03);
+  m.box(w, h + .16, 2, { map: tex(512, 512, T.noise(...stena, 4, x * 3 + 9, 2600), 2, 2) }, x, 0, z - 1, .03);
   m.box(w + .02, .5, 2.04, { map: tex(512, 256, T.bricks(34, 22, 62, 5, 4), 2, 1) }, x, 0, z - 1, .03);
+  { const sh = new THREE.Shape([[.02, 0], [-1.3, .74], [-2.2, 0]].map(p => new THREE.Vector2(...p))), g = new THREE.ExtrudeGeometry(sh, { depth: w - .06, bevelEnabled: false }); g.rotateY(-Math.PI / 2); m.add(g, { color: '#e9cfa2', rough: .9 }, x + w / 2 - .03, h + .02, z); } // фронтон закрывает щель
   m.box(w + .5, .1, 1.9, { map: cherepitsa(krysha) }, x, h + .42, z - .55, .01, 0, .52); m.box(w + .3, .1, .1, { color: '#8b4a30', rough: .8 }, x, h - .02, z + .26, .02);
   m.box(.42, .95, .42, { map: tex(256, 256, T.bricks(16, 40, 50, 3, 2)) }, x + w * .27, h + .5, z - 1, .02); m.box(.52, .1, .52, '#6d4334', x + w * .27, h + 1.42, z - 1, .02);
   for (let i = 0; i < okna; i++) okno(m, x + (i - (okna - 1) / 2) * w / okna, h - 1.6, z + .02, stavni, zhizn);
 }
-function derevo(m, x, z, s = 1, hue = 105) { const r = rnd(x * 13 + z * 7 + 3); m.cyl(.1 * s, .17 * s, 1.7 * s, { map: tex(128, 256, T.planks(26, 40, 34, 5, 3)) }, x, 0, z, 12);
-  for (const a of [-.6, .5]) m.cyl(.05 * s, .07 * s, .8 * s, '#6b4a31', x + a * .32 * s, 1.35 * s, z, 8, 0, 0, -a);
-  for (let i = 0; i < 15; i++) { const a = r() * 6.28, q = r(), y = 1.9 + r() * 1.05; m.ball((.38 + r() * .24) * s, { color: `hsl(${Math.round(hue + r() * 16)},${46 + Math.round(r() * 8)}%,${29 + Math.round((y - 1.9) * 15 + r() * 6)}%)`, rough: .95 }, x + Math.cos(a) * q * .75 * s, y * s, z + Math.sin(a) * q * .6 * s, .88); } }
+// Крона: крупные комья задают силуэт, сотни листьев по поверхности — детализацию. Осенью меняется только цвет.
+function derevo(m, x, z, s = 1, hue = 105, osen = 0) { const r = rnd(x * 13 + z * 7 + 3), stvol = { map: tex(128, 256, T.planks(26, 40, 34, 5, 3)) };
+  m.cyl(.1 * s, .18 * s, 1.75 * s, stvol, x, 0, z, 12); for (const a of [-.7, .55, .1]) m.cyl(.04 * s, .075 * s, .95 * s, stvol, x + a * .36 * s, 1.35 * s, z + (a - .1) * .2, 8, 0, 0, -a);
+  const tsv = (y, k) => osen ? `hsl(${Math.round(16 + k * 34)},${78 + Math.round(k * 10)}%,${40 + Math.round(y * 13 + k * 6)}%)` : `hsl(${Math.round(hue - 12 + k * 20 - y * 14)},${50 + Math.round(k * 10)}%,${26 + Math.round(y * 17 + k * 5)}%)`, list = new THREE.CircleGeometry(.075 * s, 6); list.scale(1, .62, 1);
+  for (let i = 0; i < 17; i++) { const a = i * 2.4, v = i / 16, q = Math.sin(Math.PI * (.18 + v * .72)), R = (.34 + r() * .16) * s, cx = x + Math.cos(a) * q * .82 * s, cy = (1.75 + v * 1.45) * s, cz = z + Math.sin(a) * q * .6 * s;
+    m.add(new THREE.IcosahedronGeometry(R, 3), { color: tsv(v, Math.round(r() * 3) / 3 * .6), rough: 1 }, cx, cy, cz);
+    for (let j = 0; j < 62; j++) { const u = r() * 2 - 1, f = r() * 6.283, w = Math.sqrt(1 - u * u), n = [w * Math.cos(f), u, w * Math.sin(f)], K = Math.round(r() * 4) / 4, l = m.add(list, { color: tsv(Math.round(clamp01(v + u * .22) * 6) / 6, K), rough: .9, side: 2 }, cx + n[0] * R * 1.03, cy + n[1] * R * 1.03, cz + n[2] * R * 1.03); l.lookAt(cx + n[0] * 3 + (r() - .5) * 2.4, cy + n[1] * 3 + (r() - .2) * 2, cz + n[2] * 3 + (r() - .5) * 2.4); } } }
+const clamp01 = v => Math.min(1, Math.max(0, v));
 
 export function ulitsa() {
   const m = new Mesto(), r = rnd(21), wood = { map: tex(512, 512, T.planks(28, 50, 50, 4, 6)), uv: .7 };
@@ -44,15 +50,15 @@ export function ulitsa() {
   // 2. Большие формы и даль: дома разной высоты, крыши, деревья, горы, облака
   m.part('s2');
   dom(m, 0, 5.6, 3.7, -3, [42, 62, 78], 14, '#2f7f8c', 0, 0); dom(m, -5.6, 4.6, 4.5, -3.6, [18, 58, 74], 8, '#3b8a5a', 0, 0); dom(m, 5.7, 4.8, 3.2, -3.3, [200, 34, 76], 18, '#d9743c', 0, 0);
-  derevo(m, 3.6, -1.7, 1.15); derevo(m, -8.6, -1.4, 1.35, 96); derevo(m, 9.2, -.8, 1.2, 112);
   for (let i = 0; i < 11; i++) { const h = 5 + r() * 6, x = -26 + i * 5.2; m.add(new THREE.ConeGeometry(3.4 + r() * 2.4, h, 7), { color: ['#7f9fc4', '#8fb0d0', '#769ac0'][i % 3], rough: 1 }, x, h / 2 - .3, -23 - r() * 6, 0, r() * 3); m.add(new THREE.ConeGeometry(1.25, h * .3, 7), { color: '#f7fbff', rough: 1 }, x, h * .86 - .3, -22.9 - r() * 6, 0, r() * 3); }
   for (let i = 0; i < 26; i++) { const s = .8 + r() * .9, x = -20 + i * 1.6 + r(), z = -11 - r() * 5; for (let k = 0; k < 3; k++) m.add(new THREE.ConeGeometry((1 - k * .24) * s, 1.4 * s, 9), { color: ['#2f7a52', '#3a8a5c', '#276b49'][k], rough: 1 }, x, (1 + k * .75) * s, z); }
-  for (const [x, y, s] of [[-7, 9.4, 1.2], [4, 10.6, 1.5], [12, 8.6, 1]]) for (let i = 0; i < 6; i++) m.ball((.7 + r() * .55) * s, { color: '#fff', emis: '#dfeaf6', ei: .35, rough: 1 }, x + (i - 2.5) * .8 * s, y + r() * .4, -19, .62);
+  for (const [x, y, s] of [[-7, 9.4, 1.2], [4, 10.6, 1.5], [12, 8.6, 1]]) for (let i = 0; i < 6; i++) m.ball((.7 + r() * .55) * s, { color: '#fff', emis: '#ffffff', ei: .55, rough: 1 }, x + (i - 2.5) * .8 * s, y + r() * .4, -19, .62);
+  for (const [n, o] of [['zelen', 0], ['osen', 1]]) { m.part(n); derevo(m, 3.6, -1.7, 1.15, 105, o); derevo(m, -8.6, -1.4, 1.35, 96, o); derevo(m, 9.2, -.8, 1.2, 112, o); if (o) { const q = rnd(8); for (let i = 0; i < 260; i++) { const l = m.add(new THREE.CircleGeometry(.06 + q() * .05, 6), { color: ['#e0922f', '#d2572b', '#f0b83a', '#b8441f'][i % 4], side: 2, rough: 1 }, -6 + q() * 13, .012 + q() * .03, -2.4 + q() * 6, -Math.PI / 2 + (q() - .5) * .6, q()); l.castShadow = false; } } }
   // 3. Вещи: чем здесь живут
   m.part('s3');
   m.box(1.06, 2.1, .12, { color: '#23566b', rough: .5 }, -.1, 0, -2.98, .02); m.box(.86, 1.9, .1, { map: tex(256, 512, T.planks(196, 48, 34, 3, 2)) }, -.1, .02, -2.92, .015); m.ball(.045, { color: '#ffcf4d', metal: .7, rough: .3 }, .22, 1, -2.84);
   okno(m, -1.75, 2.1, -2.98, '#2f7f8c', 1); okno(m, 1.65, 2.1, -2.98, '#2f7f8c', 1); okno(m, -6.6, 2.8, -3.58, '#3b8a5a', 1); okno(m, -4.6, 2.8, -3.58, '#3b8a5a', 1); okno(m, 4.7, 1.5, -3.28, '#d9743c', 1); okno(m, 6.7, 1.5, -3.28, '#d9743c', 1); okno(m, -4.6, .75, -3.58, '#3b8a5a', 0);
-  for (let i = 0; i < 12; i++) { const c = i % 2 ? '#fffaf0' : '#e8433f', x = -2.55 + i * .46; m.box(.46, .035, 1.25, { color: c, rough: .8 }, x, 2.2, -2.42, .004, 0, .3); m.add(new THREE.CylinderGeometry(.23, .23, .03, 20, 1, false, 0, Math.PI), { color: c, rough: .8 }, x, 2.03, -1.82, Math.PI / 2, 0, Math.PI / 2); }
+  for (let i = 0; i < 12; i++) { const c = i % 2 ? '#fffaf0' : '#e8433f', x = -2.55 + i * .46; m.box(.46, .035, 1.25, { color: c, rough: .8 }, x, 2.2, -2.42, .004, 0, .3); m.add(new THREE.CircleGeometry(.23, 24, Math.PI, Math.PI), { color: c, rough: .8, side: 2 }, x, 2.05, -1.812); }
   m.plane(1.9, .46, { map: nadpis('BAKERY', '#fff6df', '#8a3b2a') }, 0, 3.42, -2.96); m.box(2, .54, .04, '#8a3b2a', 0, 3.15, -3, .02);
   m.box(1.5, .8, .5, wood, 1.75, 0, -2.4, .02); for (let i = 0; i < 9; i++) { m.box(.24, .11, .15, { color: ['#d98a3d', '#c97a30', '#e6a052'][i % 3], rough: .7 }, 1.25 + (i % 5) * .25, .8 + (i > 4 ? .11 : 0), -2.45 + (i % 2) * .13, .05, i); }
   for (const [x, z, col] of [[-1.35, -2.35, '#f08a2c'], [-1.95, -2.35, '#d8433b'], [-1.65, -1.95, '#86b83c']]) { m.box(.54, .3, .38, wood, x, 0, z, .012); for (let i = 0; i < 14; i++) m.ball(.07, { color: col, rough: .6 }, x - .19 + (i % 5) * .095, .31 + (i > 9 ? .07 : 0), z - .1 + Math.floor(i / 5) * .1); }
@@ -74,9 +80,9 @@ export function ulitsa() {
   m.box(.38, .2, .26, wood, 3.12, .78, -2.34, .02); m.cyl(.035, .035, .42, '#d98a3d', 3.05, .85, -2.33, 10, 0, 0, .5); m.cyl(.035, .035, .4, '#c97a30', 3.16, .85, -2.33, 10, 0, 0, .25);
   m.lathe([[.001, 0], [.14, 0], [.2, .32], [.22, .32], [.22, .37], [.001, .3]], '#cf6b43', .75, 0, -2.6); for (let i = 0; i < 18; i++) { const a = i * 2.4; m.ball(.075, { color: i % 4 ? '#4f9d4a' : '#ffd23f', rough: .9 }, .75 + Math.cos(a) * .15, .42 + (i % 5) * .07, -2.6 + Math.sin(a) * .13); }
   m.merge();
-  m.sloj = n => { m.pusto.visible = n < 2; m.s2.visible = n > 1; m.s3.visible = n > 2; m.s4.visible = n > 3; m.fontan.visible = false; return m; };
+  m.sloj = (n, osen = 0) => { m.pusto.visible = n < 2; m.s2.visible = n > 1; m.zelen.visible = n > 1 && !osen; m.osen.visible = n > 1 && !!osen; m.s3.visible = n > 2; m.s4.visible = n > 3; m.fontan.visible = false; return m; };
   return m.sloj(4);
 }
-export const DEN = { sun: '#ffe2ad', sunI: 4.6, sunDir: [-1.1, 1.25, 1.0], sunR: .035, sky: '#dcebff', skyI: 1.7, hemi: '#eaf4ff', ground: '#d8b58a', hemiI: .7, area: 9, center: [0, 1.2, 0], bg: '#8ecbf5', sat: 1.18, glow: .5 };
+export const DEN = { sun: '#ffe2ad', sunI: 4.1, sunDir: [-1.1, 1.25, 1.0], sunR: .035, sky: '#e6efff', skyI: 2.1, hemi: '#f2f4ff', ground: '#f0c9a0', hemiI: 1.25, area: 9, center: [0, 1.2, 0], bg: '#8ecbf5', sat: 1.18, glow: .5 };
 export const VECHER = { ...DEN, sun: '#ff9d57', sunI: 5, sunDir: [-1.7, .62, .9], sky: '#c7b6ff', skyI: 1.15, hemi: '#ffd9c0', ground: '#a8788a', hemiI: .5, bg: '#ffb98a', tint: '#ffe9d8', vig: .38 };
 export const OSEN = { ...DEN, sun: '#ffc27a', sunI: 4.4, sunDir: [-1.5, .9, 1], bg: '#cfe0e6', sky: '#ffeccf', sat: 1.12 };
