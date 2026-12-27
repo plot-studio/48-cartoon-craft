@@ -86,3 +86,4 @@ export function ulitsa() {
 export const DEN = { sun: '#ffe2ad', sunI: 4.1, sunDir: [-1.1, 1.25, 1.0], sunR: .035, sky: '#e6efff', skyI: 2.1, hemi: '#f2f4ff', ground: '#f0c9a0', hemiI: 1.25, area: 9, center: [0, 1.2, 0], bg: '#8ecbf5', sat: 1.18, glow: .5 };
 export const VECHER = { ...DEN, sun: '#ff9d57', sunI: 5, sunDir: [-1.7, .62, .9], sky: '#c7b6ff', skyI: 1.15, hemi: '#ffd9c0', ground: '#a8788a', hemiI: .5, bg: '#ffb98a', tint: '#ffe9d8', vig: .38 };
 export const OSEN = { ...DEN, sun: '#ffc27a', sunI: 4.4, sunDir: [-1.5, .9, 1], bg: '#cfe0e6', sky: '#ffeccf', sat: 1.12 };
+export const NOCH = { ...DEN, sun: '#8fa6ff', sunI: 1.5, sunDir: [1.2, 1.5, .9], sky: '#6f7be0', skyI: .95, hemi: '#8f93ff', ground: '#4a3f7a', hemiI: .5, bg: '#1c1f55', bg2: '#4a4a9c', spotI: 26, spot: '#ffc978', spotP: [-3.1, 3.2, -1.2], spotT: [-1.2, 0, .8], spotA: 1.05, spotR: .12, tint: '#c9ccff', sat: 1.2, vig: .4, glow: .9 };

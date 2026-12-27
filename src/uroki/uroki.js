@@ -141,4 +141,4 @@ export async function list(n, N = 16, cols) { // раскадровка: кад�
   K.forEach(([t, s], i) => { kadr(n, t, N); const x = 14 + (i % cols) * (w + 14), y = 74 + Math.floor(i / cols) * (h + p + 10); g.drawImage(S.gl.domElement, x, y, w, h); g.fillStyle = '#e8303a'; g.font = '800 23px "Segoe UI",Arial'; const T = t.toFixed(2).replace('.', ',') + ' с'; g.fillText(T, x + 2, y + h + 32); const a = g.measureText(T).width + 12; g.fillStyle = '#1f1238'; g.font = '600 22px "Segoe UI",Arial'; g.fillText(s, x + a, y + h + 32, w - a - 4); }); window.LIST = c; return [c.width, c.height]; }
 export const DLINA = [0, 2.8, 5.2, 2.6, 2.3, 2.3, 3.3, 2.8, 2.2, 2.8, 3, 2.5, 4];
 Object.assign(window, { DLINA });
-Object.assign(window, { kadr, list, UROKI, gotovo: 1 });
+Object.assign(window, { kadr, list, UROKI, gotovo: !window.LISTY });
