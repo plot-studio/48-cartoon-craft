@@ -2,20 +2,15 @@
 // Лист кадров:  node src/dvizhok/snimok.mjs src/uroki/stranica.html docs/design/raskadrovki/01.jpg "list(1)"
 import * as S from '../dvizhok/scena.js';
 import { INK, mix, clamp, ease, back, seg, blob, shade, limb } from '../dvizhok/kukla.js';
+import { plav, start, razgon, zhivoj, linija, oblako, pyl } from '../dvizhok/priyomy.js';
 import { ty, mama, sosedka, pekar, malysh, kist, KOZHA } from '../dvizhok/geroj.js';
 import { dog, POTATO } from '../dvizhok/sobaka.js';
 import { person } from '../dvizhok/kukla.js';
 import { ulitsa, DEN, VECHER, OSEN } from '../mesta/ulitsa.js';
 const { THREE, mesto, light, camera, kukla, snimi } = S, sin = Math.sin, cos = Math.cos, U = ulitsa(); window.S = S;
 
-const plav = (a, b, k) => a.map((v, i) => mix(v, b[i], k));                              // точка между двумя точками
-const start = k => 1 - (1 - clamp(k)) ** 3, razgon = k => clamp(k) ** 3;                 // мягкая посадка / разгон
-const zhivoj = (t, k = 0) => ({ bob: sin(t * 3.1 + k) * .006 });                         // дыхание
 const G = (x, y, z, o = {}, k = {}, kto = ty) => kukla(x, y, z, k.w || 2.2, k.h || 2.5, c => kto(c, { ...o }), k);
 const P = (x, y, z, o = {}, k = {}) => kukla(x, y, z, 1.7, 1.5, c => dog(c, { d: POTATO, collar: '#2f7df6', ...o }), k);
-const linija = (a, b, w, col) => kukla((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - .5, (a[2] + b[2]) / 2, Math.abs(b[0] - a[0]) + .4, Math.abs(b[1] - a[1]) + 1.4, c => { const x = (b[0] - a[0]) / 2, y = -(b[1] - a[1]) / 2; c.translate(0, -.5); c.lineCap = 'round'; for (const [q, s] of [[w + .022, INK], [w, col]]) { c.strokeStyle = s; c.lineWidth = q; c.beginPath(); c.moveTo(-x, -y); c.quadraticCurveTo(0, Math.max(-y, y) + .05, x, y); c.stroke(); } }, { ry: 0, base: 0 });
-const oblako = (c, L, fill) => { c.fillStyle = INK; for (const [x, y, q] of L) { c.beginPath(); c.arc(x, y, q + .014, 0, 7); c.fill(); } c.fillStyle = shade(fill, -.14); for (const [x, y, q] of L) { c.beginPath(); c.arc(x, y, q, 0, 7); c.fill(); } c.fillStyle = fill; for (const [x, y, q] of L) { c.beginPath(); c.arc(x - q * .1, y - q * .16, q * .84, 0, 7); c.fill(); } }; // сначала все контуры, потом все заливки: облако, а не бусы
-const pyl = (x, y, z, k, s = 1, seed = 1) => k > 0 && k < 1 && kukla(x, y, z, 3 * s, 1.5 * s, c => { const r = S.rnd(seed), sh = 1 - k * k; for (let g = 0; g < 4; g++) { const gx = (g - 1.4) * .52 * s * (.55 + k * .75), gy = -.12 - k * .3 * s * (g % 2 ? 1 : .55), L = []; for (let i = 0; i < 5; i++) L.push([gx + (r() - .5) * .3 * s, gy - r() * .16 * s, (.09 + r() * .09) * s * sh]); oblako(c, L, g % 2 ? '#fff8ea' : '#f3e6cd'); } }, { shadow: false });
 const myach = (c, r = .085) => { blob(c, c => c.arc(0, 0, r, 0, 7), '#d6ee3a', .013); c.strokeStyle = '#fff'; c.lineWidth = r * .17; c.beginPath(); c.arc(-r * .85, -r * .35, r * .95, -.6, 1); c.stroke(); };
 const hotdog = (sos) => c => { c.rotate(-.3); blob(c, c => c.roundRect(-.15, -.05, .3, .1, .05), '#eab062', .013); if (sos) { blob(c, c => c.roundRect(-.19, -.085, .38, .07, .035), '#c2452d', .012); c.strokeStyle = '#ffd23f'; c.lineWidth = .016; c.lineCap = 'round'; c.beginPath(); for (let i = 0; i < 7; i++) c.lineTo(-.14 + i * .047, -.05 + (i % 2 ? -.016 : .012)); c.stroke(); } blob(c, c => c.roundRect(-.15, -.02, .3, .07, .035), '#f4c27c', .012); };
 const chashka = c => { c.scale(1.45, 1.45); c.translate(0, -.03); c.strokeStyle = INK; c.lineWidth = .04; c.beginPath(); c.arc(-.09, -.02, .035, 0, 7); c.stroke(); blob(c, c => c.roundRect(-.075, -.1, .15, .15, .03), '#fff', .012); c.fillStyle = '#e8433f'; c.fillRect(-.066, -.045, .132, .035); };
@@ -133,12 +128,12 @@ export const UROKI = { 1: ['Годы в одной склейке', gody, [[0, '
   8: ['Замах, рывок, контакт, оседание', brosok, [[.05, 'Покой'], [.32, 'Замах: 0,35 с, тело назад'], [.5, 'Дальняя точка замаха'], [.58, 'Рывок: 0,12 с'], [.8, 'Полёт: мяч вытянут, белый след'], [1.13, 'Контакт в верхней точке'], [1.3, 'Приземление'], [1.7, 'Оседание и довольное лицо']]],
   9: ['Мысль меняется через моргание', mysl, [[.2, 'Болтает, хот-дог в руке'], [.85, 'Пёс вынырнул, герой не видит'], [1.05, 'Моргание 0,12 с, сосиски уже нет'], [1.2, 'Глаза шире: что-то не так'], [1.43, 'Сначала глаза'], [1.68, 'Потом голова'], [1.96, 'Веко вниз, одна бровь вверх'], [2.4, 'Держим взгляд: смешно здесь']]],
   10: ['Реакция по цепочке', svideteli, [[.1, 'Обычный двор'], [.55, 'Скамейка на одном пальце'], [.85, 'Ребёнок понял первым'], [1.3, 'Соседка — вторая'], [1.75, 'Пекарь пьёт кофе'], [2.3, 'Пекарь: одна бровь. Он — шутка']]],
-  11: ['Старт с места', beg, [[.1, 'Покой'], [.7, 'Присел назад: 0,4 с'], [.92, 'Рывок: 0,1 с, цветной след'], [1.04, 'Его уже нет, стоит пыль'], [1.25, 'Ветер дошёл до свидетеля'], [2.0, 'Свидетель делает вид, что привык']]],
+  11: ['Старт с места', beg, [[.1, 'Покой'], [.7, 'Присел назад: 0,4 с'], [.92, 'Рывок: 0,2 с, цветной след'], [1.04, 'Его уже нет, стоит пыль'], [1.25, 'Ветер дошёл до свидетеля'], [2.0, 'Свидетель делает вид, что привык']]],
   12: ['Слои фона', sloi, [[.5, '1. Коробка: пол и стена. Так делать нельзя'], [1.5, '2. Большие формы и даль'], [2.5, '3. Вещи: чем здесь живут'], [3.5, '4. Следы жизни, свет, прохожие, резкость']]] };
-export function kadr(n, t, N = 16) { S.kuklaBegin(); skam.visible = false; const o = UROKI[n][1](t); snimi(N, o || {}); }
+export function urok(n, t, N = 16) { S.kuklaBegin(); skam.visible = false; const o = UROKI[n][1](t); snimi(N, o || {}); return 'ок'; }
 export async function list(n, N = 16, cols) { // раскадровка: кадры с подписями
   const [imya, , K] = UROKI[n]; cols ||= K.length === 4 ? 2 : K.length === 6 ? 3 : 4; const w = K.length === 4 ? 800 : 600, h = w * 9 / 16, p = 58, c = document.createElement('canvas'), R = Math.ceil(K.length / cols); c.width = cols * w + (cols + 1) * 14; c.height = 74 + R * (h + p + 10); const g = c.getContext('2d'); g.fillStyle = '#fbf6ec'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#1f1238'; g.font = '900 38px "Segoe UI",Arial'; g.fillText(`${n}. ${imya}`, 18, 50);
-  K.forEach(([t, s], i) => { kadr(n, t, N); const x = 14 + (i % cols) * (w + 14), y = 74 + Math.floor(i / cols) * (h + p + 10); g.drawImage(S.gl.domElement, x, y, w, h); g.fillStyle = '#e8303a'; g.font = '800 23px "Segoe UI",Arial'; const T = t.toFixed(2).replace('.', ',') + ' с'; g.fillText(T, x + 2, y + h + 32); const a = g.measureText(T).width + 12; g.fillStyle = '#1f1238'; g.font = '600 22px "Segoe UI",Arial'; g.fillText(s, x + a, y + h + 32, w - a - 4); }); window.LIST = c; return [c.width, c.height]; }
+  K.forEach(([t, s], i) => { urok(n, t, N); const x = 14 + (i % cols) * (w + 14), y = 74 + Math.floor(i / cols) * (h + p + 10); g.drawImage(S.gl.domElement, x, y, w, h); g.fillStyle = '#e8303a'; g.font = '800 23px "Segoe UI",Arial'; const T = t.toFixed(2).replace('.', ',') + ' с'; g.fillText(T, x + 2, y + h + 32); const a = g.measureText(T).width + 12; g.fillStyle = '#1f1238'; g.font = '600 22px "Segoe UI",Arial'; g.fillText(s, x + a, y + h + 32, w - a - 4); }); window.LIST = c; return [c.width, c.height]; }
 export const DLINA = [0, 2.8, 5.2, 2.6, 2.3, 2.3, 3.3, 2.8, 2.2, 2.8, 3, 2.5, 4];
 Object.assign(window, { DLINA });
-Object.assign(window, { kadr, list, UROKI, gotovo: !window.LISTY });
+Object.assign(window, { urok, list, UROKI, gotovo: !window.LISTY });

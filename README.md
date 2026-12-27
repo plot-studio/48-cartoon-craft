@@ -3,9 +3,10 @@
 
 **Начни с** `.agents/skills/cartoon-craft/SKILL.md`.
 
-- `docs/design/raskadrovki/` — 15 листов и `priyomy.mp4`: двенадцать приёмов в движении
+- `docs/design/raskadrovki/` — 16 листов, `priyomy.mp4` — двенадцать приёмов в движении, `primer-probka.mp4` — сцена, снятая по навыку
 - `docs/research/nablyudeniya.md` — замеры роликов образца со ссылками на секунды
-- `src/dvizhok/` — сцена, люди, кисть руки, собака, съёмка
+- `src/dvizhok/` — сцена, люди, приёмы, съёмка, проверка. Параметры: `.agents/skills/cartoon-craft/references/dvizhok.md`
+- `src/shablon/` — образец своей сцены, `src/primer/` — сцена из шести планов
 - `src/mesta/ulitsa.js` — площадь в четыре слоя, свет дня, вечера, осени и ночи
 - `src/uroki/` — код приёмов и листов
 
